@@ -5,7 +5,6 @@ authors.workspace = true
 edition.workspace = true
 license.workspace = true
 description = "APIs for Javy plugins"
-homepage = "https://github.com/bytecodealliance/javy/tree/main/crates/plugin-api"
 repository = "https://github.com/bytecodealliance/javy/tree/main/crates/plugin-api"
 categories = ["wasm"]
 

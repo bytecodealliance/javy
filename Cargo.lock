@@ -1031,16 +1031,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "env_filter"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a1c3cc8e57274ec99de65301228b537f1e4eedc1b8e0f9411c6caac8ae7308f"
-dependencies = [
- "log",
- "regex",
-]
-
-[[package]]
 name = "env_logger"
 version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1051,16 +1041,6 @@ dependencies = [
  "log",
  "regex",
  "termcolor",
-]
-
-[[package]]
-name = "env_logger"
-version = "0.11.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b2daee4ea451f429a58296525ddf28b45a3b64f1acf6587e2067437bb11e218d"
-dependencies = [
- "env_filter",
- "log",
 ]
 
 [[package]]
@@ -1695,7 +1675,6 @@ dependencies = [
  "bitflags",
  "fastrand",
  "javy-test-macros",
- "quickcheck",
  "rmp-serde",
  "rquickjs",
  "rquickjs-serde",
@@ -2398,17 +2377,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.9",
-]
-
-[[package]]
-name = "quickcheck"
-version = "1.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "95c589f335db0f6aaa168a7cd27b1fc6920f5e1470c804f814d9cd6e62a0f70b"
-dependencies = [
- "env_logger 0.11.9",
- "log",
- "rand 0.10.1",
 ]
 
 [[package]]
@@ -4506,7 +4474,7 @@ dependencies = [
  "anyhow",
  "clap",
  "clap_mangen",
- "env_logger 0.10.2",
+ "env_logger",
  "glob",
  "indexmap",
  "itertools 0.14.0",
