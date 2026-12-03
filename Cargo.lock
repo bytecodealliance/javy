@@ -1725,7 +1725,7 @@ dependencies = [
  "wasmtime 50.0.0",
  "wasmtime-wasi 50.0.0",
  "wasmtime-wizer",
- "wit-parser 0.262.0",
+ "wit-parser 0.263.0",
 ]
 
 [[package]]
