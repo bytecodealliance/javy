@@ -3736,9 +3736,9 @@ dependencies = [
 
 [[package]]
 name = "wasm-opt"
-version = "0.116.1"
+version = "0.133.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2fd87a4c135535ffed86123b6fb0f0a5a0bc89e50416c942c5f0662c645f679c"
+checksum = "297ccecd3f2d14a7322bdb2011f5bcfcbd563d6800eba390c6b3f07d7c57d398"
 dependencies = [
  "anyhow",
  "libc",
@@ -3752,9 +3752,9 @@ dependencies = [
 
 [[package]]
 name = "wasm-opt-cxx-sys"
-version = "0.116.0"
+version = "0.133.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8c57b28207aa724318fcec6575fe74803c23f6f266fce10cbc9f3f116762f12e"
+checksum = "3e2c88bdc995b6260c827198967239af020eb12dfbfdb91cf578793a73069766"
 dependencies = [
  "anyhow",
  "cxx",
@@ -3764,9 +3764,9 @@ dependencies = [
 
 [[package]]
 name = "wasm-opt-sys"
-version = "0.116.0"
+version = "0.133.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8a1cce564dc768dacbdb718fc29df2dba80bd21cb47d8f77ae7e3d95ceb98cbe"
+checksum = "03c1c931b77fa3387f8e71af53b4e01ab7f886b00174a5142a0ead5ef47d9158"
 dependencies = [
  "anyhow",
  "cc",
