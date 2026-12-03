@@ -31,7 +31,7 @@ deterministic-wasi-ctx = "=4.0.9"
 wasmtime = "50.0.0"
 wasmtime-wasi = "50.0.0"
 wasmtime-wizer = "50.0.0"
-wasm-opt = "0.116.1"
+wasm-opt = "0.133.0"
 anyhow = "1.0"
 javy = { path = "crates/javy", version = "9.0.0-alpha.1" }
 tempfile = "3.27.0"
