@@ -1721,7 +1721,7 @@ dependencies = [
  "walrus",
  "wasm-opt",
  "wasmparser 0.262.0",
- "wasmprinter 0.262.0",
+ "wasmprinter 0.263.0",
  "wasmtime 50.0.0",
  "wasmtime-wasi 50.0.0",
  "wasmtime-wizer",
@@ -3899,13 +3899,13 @@ dependencies = [
 
 [[package]]
 name = "wasmprinter"
-version = "0.262.0"
+version = "0.263.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3232d77b0187af27c1eb54c3f368cc51b3f899e58637ec9f52d47201f75d4d04"
+checksum = "b40c3aedc383a68866a7bae302578765c3f05c9e11ea6d242e5cc450f8300a26"
 dependencies = [
  "anyhow",
  "termcolor",
- "wasmparser 0.262.0",
+ "wasmparser 0.263.0",
 ]
 
 [[package]]
