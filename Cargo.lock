@@ -1704,7 +1704,7 @@ dependencies = [
  "tokio",
  "walrus",
  "wasm-opt",
- "wasmparser 0.262.0",
+ "wasmparser 0.263.0",
  "wasmprinter 0.263.0",
  "wasmtime 50.0.0",
  "wasmtime-wasi 50.0.0",
@@ -1752,7 +1752,7 @@ dependencies = [
  "tokio",
  "walrus",
  "wasm-opt",
- "wasmparser 0.262.0",
+ "wasmparser 0.263.0",
  "wasmtime 50.0.0",
  "wasmtime-wasi 50.0.0",
  "wasmtime-wizer",
@@ -1797,7 +1797,7 @@ dependencies = [
  "anyhow",
  "tempfile",
  "uuid",
- "wasmparser 0.262.0",
+ "wasmparser 0.263.0",
  "wasmtime 50.0.0",
  "wasmtime-wasi 50.0.0",
 ]
@@ -3820,7 +3820,6 @@ dependencies = [
  "hashbrown 0.17.0",
  "indexmap",
  "semver",
- "serde",
 ]
 
 [[package]]
@@ -3833,6 +3832,7 @@ dependencies = [
  "hashbrown 0.17.0",
  "indexmap",
  "semver",
+ "serde",
 ]
 
 [[package]]
