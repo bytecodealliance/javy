@@ -13,7 +13,7 @@ targets = ["wasip1", "wasip2"]
 
 [dependencies]
 anyhow = { workspace = true }
-rquickjs = { version = "0.14.0", features = [
+rquickjs = { version = "0.15.0", features = [
     "array-buffer",
     "bindgen",
     "disable-assertions",
