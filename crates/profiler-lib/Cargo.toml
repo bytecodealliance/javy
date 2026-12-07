@@ -12,7 +12,9 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 anyhow = { workspace = true }
-wirm = "5"
+# Pinned because wirm 5.2.0 breaks the current latest version of whamm (2.0.1).
+# Unpin once a whamm release suppporting wirm 5.2 is published.
+wirm = "=5.1.0"
 
 [dev-dependencies]
 wat = "1"
