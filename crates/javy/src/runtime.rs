@@ -8,7 +8,7 @@ use crate::{
     config::{JSIntrinsics, JavyIntrinsics},
 };
 
-use anyhow::{Result, bail};
+use anyhow::{Result, anyhow};
 use rquickjs::{
     Context, Module, Runtime as QRuntime, WriteOptions,
     context::{Intrinsic, intrinsic},
@@ -148,18 +148,21 @@ impl Runtime {
     }
 
     /// Resolves all the pending jobs in the queue.
+    ///
+    /// Stops at the first job that fails and returns an error describing the
+    /// exception the job raised.
     pub fn resolve_pending_jobs(&self) -> Result<()> {
         if self.inner.is_job_pending() {
-            loop {
-                let result = self.inner.execute_pending_job();
-                if let Ok(false) = result {
-                    break;
-                }
-
-                if let Err(e) = result {
-                    bail!("{e}")
-                }
-            }
+            self.context().with(|cx| {
+                cx.drain_jobs().map_err(|e| match e.into_value(&cx) {
+                    // Rethrow the retained exception so it is formatted the
+                    // same way as exceptions from evaluating code.
+                    Ok(exception) => from_js_error(cx.clone(), cx.throw(exception)),
+                    // The exception is no longer available (for example, it
+                    // was evicted from rquickjs's bounded queue of failures).
+                    Err(_) => anyhow!(e),
+                })
+            })?;
         }
 
         Ok(())
@@ -211,6 +214,25 @@ impl Default for Runtime {
 mod tests {
     use super::Runtime;
     use crate::{BytecodeStripping, Config};
+
+    #[test]
+    fn resolve_pending_jobs_reports_job_exception() {
+        let runtime = Runtime::default();
+        runtime.context().with(|cx| {
+            // Promise reaction jobs turn catchable exceptions into
+            // rejections, so use an uncatchable `InternalError` to make the
+            // job itself fail.
+            cx.eval::<(), _>(
+                "Promise.resolve().then(() => { throw new InternalError('job failed'); });",
+            )
+            .unwrap();
+        });
+        let err = runtime.resolve_pending_jobs().unwrap_err();
+        let err = err.to_string();
+        assert!(err.contains("job failed"), "unexpected error: {err}");
+        // The stack of the exception should be included.
+        assert!(err.contains("eval_script:1"), "unexpected error: {err}");
+    }
 
     #[test]
     fn bytecode_write_options_follow_config() {

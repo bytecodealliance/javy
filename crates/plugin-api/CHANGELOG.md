@@ -15,7 +15,7 @@ Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Updated `javy` to 9.0.0-alpha.1, which bumps rquickjs to 0.14.0. If you are
+- Updated `javy` to 9.0.0-alpha.1, which bumps rquickjs to 0.15.0. If you are
   using a plugin for dynamic linking, you are strongly encouraged to change
   the import namespace.
 

@@ -1,6 +1,9 @@
 use anyhow::{Result, bail};
 use std::{borrow::Cow, fs};
-use walrus::{FunctionId, ImportKind, ValType};
+use walrus::{
+    FunctionId, ImportKind, MemoryId, Module, ValType,
+    ir::{MemArg, StoreKind, UnaryOp},
+};
 use wasmparser::{Parser, Payload};
 use wasmtime::{Engine, Linker, Store};
 use wasmtime_wasi::WasiCtxBuilder;
@@ -90,6 +93,10 @@ fn extract_core_module(component_bytes: &[u8]) -> Result<Vec<u8>> {
     anyhow::bail!("No module with export named `invoke` found in component");
 }
 
+/// The WASI preview 2 interface wasi-libc uses to implement `getentropy`.
+const WASI_RANDOM_MODULE_PREFIX: &str = "wasi:random/random@";
+const GET_RANDOM_BYTES: &str = "get-random-bytes";
+
 fn strip_wasi_p2_imports(wasm_bytes: &[u8]) -> Result<Vec<u8>> {
     let mut module = walrus::Module::from_buffer(wasm_bytes)?;
     let wasi_p2_imports = module
@@ -99,13 +106,19 @@ fn strip_wasi_p2_imports(wasm_bytes: &[u8]) -> Result<Vec<u8>> {
             ImportKind::Function(id)
                 if import.module.starts_with("wasi:") || import.name == "adapter_close_badfd" =>
             {
-                Some(id)
+                let is_get_random_bytes = import.module.starts_with(WASI_RANDOM_MODULE_PREFIX)
+                    && import.name == GET_RANDOM_BYTES;
+                Some((id, is_get_random_bytes))
             }
             _ => None,
         })
-        .collect::<Vec<FunctionId>>();
+        .collect::<Vec<(FunctionId, bool)>>();
 
-    for import in wasi_p2_imports {
+    for (import, is_get_random_bytes) in wasi_p2_imports {
+        if is_get_random_bytes {
+            replace_get_random_bytes(&mut module, import)?;
+            continue;
+        }
         let results = module
             .types
             .get(module.funcs.get(import).ty())
@@ -135,6 +148,86 @@ fn strip_wasi_p2_imports(wasm_bytes: &[u8]) -> Result<Vec<u8>> {
         })?;
     }
     Ok(module.emit_wasm())
+}
+
+/// Replaces `wasi:random/random#get-random-bytes` with a function that
+/// returns a list of zeroed bytes of the requested length.
+///
+/// wasi-libc implements `getentropy` with this import and exits the program if
+/// the returned list does not have the requested length, so the generic stub
+/// that leaves the return area untouched cannot be used. QuickJS calls
+/// `getentropy` when creating a runtime and a context to seed its hash
+/// functions, which means every plugin needs this to succeed.
+///
+/// Always returning zeros keeps plugin initialization deterministic. QuickJS
+/// mixes the bytes with fixed constants so zeroed bytes still produce usable
+/// hash seeds.
+///
+/// Like a real host, the list is allocated with the module's exported
+/// `cabi_realloc` since wasi-libc frees it with `free`.
+fn replace_get_random_bytes(module: &mut Module, import: FunctionId) -> Result<()> {
+    let ty = module.types.get(module.funcs.get(import).ty());
+    if ty.params() != [ValType::I64, ValType::I32] || !ty.results().is_empty() {
+        bail!("Unexpected signature for `{GET_RANDOM_BYTES}` import");
+    }
+    let cabi_realloc = module.exports.get_func("cabi_realloc").map_err(|_| {
+        anyhow::anyhow!(
+            "Plugin must export `cabi_realloc` to stub `{GET_RANDOM_BYTES}`, which is used to \
+             seed QuickJS"
+        )
+    })?;
+    let memory = exported_memory(module)?;
+    let list_ptr = module.locals.add(ValType::I32);
+
+    module.replace_imported_func(import, |(body, args)| {
+        let (len, ret_area) = (args[0], args[1]);
+        // list_ptr = cabi_realloc(0, 0, 1, len)
+        body.i32_const(0)
+            .i32_const(0)
+            .i32_const(1)
+            .local_get(len)
+            .unop(UnaryOp::I32WrapI64)
+            .call(cabi_realloc)
+            .local_set(list_ptr);
+        // memory.fill(list_ptr, 0, len)
+        body.local_get(list_ptr)
+            .i32_const(0)
+            .local_get(len)
+            .unop(UnaryOp::I32WrapI64)
+            .memory_fill(memory);
+        // A `list<u8>` is returned as a pointer followed by a length.
+        body.local_get(ret_area).local_get(list_ptr).store(
+            memory,
+            StoreKind::I32 { atomic: false },
+            MemArg {
+                align: 4,
+                offset: 0,
+            },
+        );
+        body.local_get(ret_area)
+            .local_get(len)
+            .unop(UnaryOp::I32WrapI64)
+            .store(
+                memory,
+                StoreKind::I32 { atomic: false },
+                MemArg {
+                    align: 4,
+                    offset: 4,
+                },
+            );
+    })?;
+    Ok(())
+}
+
+fn exported_memory(module: &Module) -> Result<MemoryId> {
+    module
+        .exports
+        .iter()
+        .find_map(|export| match export.item {
+            walrus::ExportItem::Memory(id) if export.name == "memory" => Some(id),
+            _ => None,
+        })
+        .ok_or_else(|| anyhow::anyhow!("Plugin must export a memory named `memory`"))
 }
 
 fn optimize_module(wasm_bytes: &[u8]) -> Result<Vec<u8>> {
@@ -176,7 +269,57 @@ async fn preinitialize_module(wasm_bytes: &[u8], deterministic: bool) -> Result<
 
 #[cfg(test)]
 mod tests {
-    use super::extract_core_module_if_necessary;
+    use super::{extract_core_module_if_necessary, strip_wasi_p2_imports};
+    use anyhow::Result;
+    use wasmtime::{Engine, Instance, Module, Store};
+
+    #[test]
+    fn get_random_bytes_is_replaced_with_zeroed_list() -> Result<()> {
+        // `cabi_realloc` is a bump allocator starting at 1024 and that memory
+        // is pre-filled with non-zero bytes to check the stub zeroes it.
+        let wasm = wat::parse_str(
+            r#"
+            (module
+              (import "wasi:random/random@0.2.12" "get-random-bytes"
+                (func $get_random_bytes (param i64 i32)))
+              (memory (export "memory") 1)
+              (data (i32.const 1024) "\ff\ff\ff\ff\ff\ff\ff\ff\ff\ff\ff\ff\ff\ff\ff\ff")
+              (global $next (mut i32) (i32.const 1024))
+              (func (export "cabi_realloc") (param i32 i32 i32 i32) (result i32)
+                (local $ptr i32)
+                global.get $next
+                local.set $ptr
+                global.get $next
+                local.get 3
+                i32.add
+                global.set $next
+                local.get $ptr)
+              (func (export "run")
+                i64.const 16
+                i32.const 64
+                call $get_random_bytes))
+            "#,
+        )?;
+        let wasm = strip_wasi_p2_imports(&wasm)?;
+
+        let engine = Engine::default();
+        let module = Module::new(&engine, wasm)?;
+        assert_eq!(0, module.imports().len());
+        let mut store = Store::new(&engine, ());
+        let instance = Instance::new(&mut store, &module, &[])?;
+        instance
+            .get_typed_func::<(), ()>(&mut store, "run")?
+            .call(&mut store, ())?;
+
+        let memory = instance.get_memory(&mut store, "memory").unwrap();
+        let data = memory.data(&store);
+        let ptr = u32::from_le_bytes(data[64..68].try_into()?) as usize;
+        let len = u32::from_le_bytes(data[68..72].try_into()?) as usize;
+        assert_eq!(1024, ptr);
+        assert_eq!(16, len);
+        assert!(data[ptr..ptr + len].iter().all(|&b| b == 0));
+        Ok(())
+    }
 
     #[test]
     fn module_section_length_past_end_is_rejected() {
