@@ -13,6 +13,10 @@ updates:
       - dependency-name: "wasmtime*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "deterministic-wasi-ctx"
+      # wirm is pinned in `crates/profiler-lib` because newer minor
+      # versions break compatibility with whamm.
+      - dependency-name: "wirm"
+        update-types: ["version-update:semver-minor"]
     groups:
       wasmtime:
         patterns:
