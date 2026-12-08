@@ -1655,7 +1655,7 @@ dependencies = [
  "fastrand",
  "javy-test-macros",
  "rmp-serde",
- "rquickjs",
+ "rquickjs 0.14.0",
  "rquickjs-serde",
  "serde",
  "serde-transcode",
@@ -2522,8 +2522,17 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a0a22bf72f515cc4189dd7c63d016f6de92a11eee98ddf7dd64794198f6eb34e"
 dependencies = [
- "rquickjs-core",
+ "rquickjs-core 0.14.0",
  "rquickjs-macro",
+]
+
+[[package]]
+name = "rquickjs"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7a4dcc7db1e888829a16605ecec1c3a9a77aced8f768f2edd8206aabfeeef5eb"
+dependencies = [
+ "rquickjs-core 0.15.0",
 ]
 
 [[package]]
@@ -2534,7 +2543,17 @@ checksum = "6657979a24d543e5fc66f32cef2f47ca82ce8eb55cec5f7d59a12b7b570bbf24"
 dependencies = [
  "hashbrown 0.17.0",
  "relative-path",
- "rquickjs-sys",
+ "rquickjs-sys 0.14.0",
+]
+
+[[package]]
+name = "rquickjs-core"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4e1d41096cc0f517c0549e590c4aeca7ddde905b5e8db4a30b184210378f5bc5"
+dependencies = [
+ "hashbrown 0.17.0",
+ "rquickjs-sys 0.15.0",
 ]
 
 [[package]]
@@ -2548,17 +2567,17 @@ dependencies = [
  "proc-macro-crate",
  "proc-macro2",
  "quote",
- "rquickjs-core",
+ "rquickjs-core 0.14.0",
  "syn 3.0.10",
 ]
 
 [[package]]
 name = "rquickjs-serde"
-version = "0.8.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "976f3350570a1d8611442e491a617c5373f9b9d24ae98c735345f7d3eb8f03bd"
+checksum = "d9e2d5ccdaaeb833f09718dc00af72580aadecc27dff00fa50b880ad1d4e030e"
 dependencies = [
- "rquickjs",
+ "rquickjs 0.15.0",
  "serde",
 ]
 
@@ -2569,6 +2588,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cee271d0eeba64f0915b846cb7ae02e16faf3dfdffdca91731101d9d30fe3423"
 dependencies = [
  "bindgen",
+ "cc",
+]
+
+[[package]]
+name = "rquickjs-sys"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a0204d8d85764c3e52c58764a91cfcd962d4f3eeb7cba6f37f570e86d4c3a940"
+dependencies = [
  "cc",
 ]
 
