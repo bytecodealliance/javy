@@ -34,7 +34,7 @@ javy-runner = { path = "../runner/" }
 javy-test-macros = { path = "../test-macros/" }
 tempfile = { workspace = true }
 wasmtime-wasi = { workspace = true }
-wit-component = "0.263.0"
+wit-component = "0.264.0"
 
 [build-dependencies]
 anyhow = { workspace = true }
