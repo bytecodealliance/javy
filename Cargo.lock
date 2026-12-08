@@ -1699,7 +1699,7 @@ dependencies = [
  "tokio",
  "walrus",
  "wasm-opt",
- "wasmparser 0.263.0",
+ "wasmparser 0.264.0",
  "wasmprinter 0.264.0",
  "wasmtime 50.0.0",
  "wasmtime-wasi 50.0.0",
@@ -1747,7 +1747,7 @@ dependencies = [
  "tokio",
  "walrus",
  "wasm-opt",
- "wasmparser 0.263.0",
+ "wasmparser 0.264.0",
  "wasmtime 50.0.0",
  "wasmtime-wasi 50.0.0",
  "wasmtime-wizer",
@@ -1792,7 +1792,7 @@ dependencies = [
  "anyhow",
  "tempfile",
  "uuid",
- "wasmparser 0.263.0",
+ "wasmparser 0.264.0",
  "wasmtime 50.0.0",
  "wasmtime-wasi 50.0.0",
 ]
@@ -3819,19 +3819,6 @@ dependencies = [
 
 [[package]]
 name = "wasmparser"
-version = "0.263.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4f5fa0a054ae153606df820eb0a84213e28cda41bbe04ba2628e71b6ba100fcb"
-dependencies = [
- "bitflags",
- "hashbrown 0.17.0",
- "indexmap",
- "semver",
- "serde",
-]
-
-[[package]]
-name = "wasmparser"
 version = "0.264.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fef67d509e777f18cd3854c71b8ed194dec928860e306f620077d9b7c9b32224"
@@ -3840,6 +3827,7 @@ dependencies = [
  "hashbrown 0.17.0",
  "indexmap",
  "semver",
+ "serde",
 ]
 
 [[package]]
