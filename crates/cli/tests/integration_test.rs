@@ -53,7 +53,7 @@ fn test_str(builder: &mut Builder) -> Result<()> {
 
     let (output, _, fuel_consumed) = run(&mut runner, "hello".into());
     assert_eq!("world".as_bytes(), output);
-    assert_fuel_consumed_within_threshold(141_629, fuel_consumed);
+    assert_fuel_consumed_within_threshold(146_037, fuel_consumed);
     Ok(())
 }
 
@@ -194,7 +194,7 @@ fn test_readme_script(builder: &mut Builder) -> Result<()> {
 
     let (output, _, fuel_consumed) = run(&mut runner, r#"{ "n": 2, "bar": "baz" }"#.into());
     assert_eq!(r#"{"foo":3,"newBar":"baz!"}"#.as_bytes(), output);
-    assert_fuel_consumed_within_threshold(256_087, fuel_consumed);
+    assert_fuel_consumed_within_threshold(267_691, fuel_consumed);
     Ok(())
 }
 

@@ -21,3 +21,6 @@ wasm-opt = { workspace = true }
 wasmtime = { workspace = true }
 wasmtime-wasi = { workspace = true }
 wasmtime-wizer = { workspace = true, features = ["wasmtime"] }
+
+[dev-dependencies]
+wat = "1"
