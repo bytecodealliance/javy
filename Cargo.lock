@@ -1772,7 +1772,7 @@ version = "0.0.0"
 dependencies = [
  "anyhow",
  "wat",
- "wirm",
+ "wirm 6.0.0",
 ]
 
 [[package]]
@@ -3612,6 +3612,16 @@ dependencies = [
 
 [[package]]
 name = "wasm-encoder"
+version = "0.263.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0b883a26aea02eaabe2d2c3fba7eb039ef5cdcb5d5201ae5551e73d5e251a81f"
+dependencies = [
+ "leb128fmt",
+ "wasmparser 0.263.0",
+]
+
+[[package]]
+name = "wasm-encoder"
 version = "0.264.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "574848c680febb315739f766586b322da8ef271572c495ff5504c780d5de40ad"
@@ -3776,6 +3786,19 @@ name = "wasmparser"
 version = "0.261.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4f20f20e44f7e8aeb6744823ea9d869ede51e51be4fdaedede2852282e54d2d8"
+dependencies = [
+ "bitflags",
+ "hashbrown 0.17.0",
+ "indexmap",
+ "semver",
+ "serde",
+]
+
+[[package]]
+name = "wasmparser"
+version = "0.263.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4f5fa0a054ae153606df820eb0a84213e28cda41bbe04ba2628e71b6ba100fcb"
 dependencies = [
  "bitflags",
  "hashbrown 0.17.0",
@@ -4444,7 +4467,7 @@ dependencies = [
  "wasmtime 48.0.8",
  "wasmtime-wasi 48.0.8",
  "wat",
- "wirm",
+ "wirm 5.2.1",
 ]
 
 [[package]]
@@ -4803,14 +4826,26 @@ dependencies = [
 
 [[package]]
 name = "wirm"
-version = "5.1.0"
+version = "5.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cbf24563802785ba2885e5357ab24d56a3b13b9884d9102347fe663d712df462"
+checksum = "6fbe8764861f9f20ad094db4d5749b320f1131ddbbe95d5047e51acb864866a5"
 dependencies = [
  "log",
  "paste",
  "wasm-encoder 0.247.0",
  "wasmparser 0.247.0",
+]
+
+[[package]]
+name = "wirm"
+version = "6.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d29f1e90f774573ecbfb997c62859aba899d2ac89f15b082c856f72724d655a7"
+dependencies = [
+ "log",
+ "paste",
+ "wasm-encoder 0.263.0",
+ "wasmparser 0.263.0",
 ]
 
 [[package]]
